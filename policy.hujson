@@ -1,0 +1,57 @@
+{
+	// Define the tags which can be applied to devices and by which users.
+	"tagOwners": {
+		"tag:client": ["autogroup:admin"],
+		"tag:server": ["autogroup:admin"],
+	},
+
+	// Define grants that govern access for users, groups, autogroups, tags,
+	// Tailscale IP addresses, and subnet ranges.
+	"grants": [
+		// Allow using exit nodes
+		{
+			"src": ["autogroup:member"],
+			"dst": ["autogroup:internet"],
+			"via": ["tag:server"],
+			"ip":  ["*"],
+		},
+		// Allow internet from client
+		{
+			"src": ["tag:client"],
+			"dst": ["autogroup:internet"],
+			"ip":  ["*"],
+		},
+		// One way clients to servers
+		{
+			"src": ["tag:client"],
+			"dst": ["tag:server"],
+			"ip":  ["*"],
+		},
+	],
+
+	// Test access rules every time they're saved.
+	"tests": [
+		{
+			"src":    "tag:client",
+			"accept": ["tag:server:22", "tag:server:5900"],
+			"proto":  "tcp",
+		},
+		{
+			"src":   "tag:server",
+			"deny":  ["tag:client:22", "tag:client:5900"],
+			"proto": "tcp",
+		},
+		{
+			"src":    "git@johnko.ca",
+			"accept": ["1.1.1.1:443", "8.8.8.8:53"],
+			"proto":  "tcp",
+		},
+		{
+			"src":    "tag:client",
+			"accept": ["1.1.1.1:443", "8.8.8.8:53"],
+			"proto":  "tcp",
+		},
+	],
+
+	"autoApprovers": {"exitNode": ["tag:server"]},
+}
